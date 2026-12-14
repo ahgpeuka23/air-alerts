@@ -4,7 +4,8 @@ const API_URL = "https://api.alerts.in.ua/v1/alerts/active.json";
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization",
+  "Access-Control-Max-Age": "86400",
   "Cache-Control": "no-store"
 };
 
@@ -22,41 +23,28 @@ function normalizeAlerts(apiAlerts) {
   const activeRegions = new Set();
 
   for (const alert of apiAlerts) {
-    if (!alert || typeof alert !== "object") {
-      continue;
-    }
+    if (!alert || typeof alert !== "object") continue;
+    if (alert.alert_type !== "air_raid") continue;
 
-    // Нас интересуют только воздушные тревоги.
-    if (alert.alert_type !== "air_raid") {
-      continue;
-    }
-
-    let region = "";
-
-    if (
+    const region =
       alert.location_type === "oblast" ||
       alert.location_title === "м. Київ"
-    ) {
-      region = alert.location_title;
-    } else {
-      // Районные и общинные тревоги относим к области.
-      region = alert.location_oblast;
-    }
+        ? alert.location_title
+        : alert.location_oblast;
 
     if (typeof region === "string" && region.trim()) {
       activeRegions.add(region.trim());
     }
   }
 
-  return Array.from(activeRegions).map(region => ({
-    location_title: region,
+  return Array.from(activeRegions, location_title => ({
+    location_title,
     alert_type: "air_raid"
   }));
 }
 
 export default {
   async fetch(request, env) {
-    // Обработка CORS.
     if (request.method === "OPTIONS") {
       return new Response(null, {
         status: 204,
@@ -65,12 +53,9 @@ export default {
     }
 
     if (request.method !== "GET") {
-      return json({
-        error: "Method not allowed"
-      }, 405);
+      return json({ error: "Method not allowed" }, 405);
     }
 
-    // Проверяем наличие секрета.
     if (!env.ALERTS_API_TOKEN) {
       return json({
         error: "Missing ALERTS_API_TOKEN secret"
@@ -99,7 +84,6 @@ export default {
 
       const data = await response.json();
 
-      // Проверяем структуру ответа.
       if (!data || !Array.isArray(data.alerts)) {
         return json({
           error: "Invalid response from alerts.in.ua"
