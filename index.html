@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="ru">
 <head>
@@ -5,88 +6,512 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#111827">
 <title>Воздушные тревоги Украины — голосовой монитор</title>
+
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#151f31;--muted:#9aa9bd;--line:#2b3950;--red:#ef4444;--green:#22c55e;--yellow:#eab308}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#0b1220,#111c2e);color:#f8fafc;font:16px system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:980px;margin:auto;padding:24px 16px 48px}.top{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
-h1{font-size:clamp(24px,4vw,36px);margin:0 0 6px}.sub,.muted{color:var(--muted)}.panel{background:#151f31;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}
-.status{display:flex;align-items:center;gap:12px;font-weight:700;font-size:20px}.dot{width:13px;height:13px;border-radius:50%;background:var(--yellow);box-shadow:0 0 16px currentColor}
-.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}button{border:0;border-radius:10px;padding:12px 16px;font-weight:700;background:#334155;color:white;cursor:pointer}button.primary{background:#2563eb}button:disabled{opacity:.45;cursor:not-allowed}
-input,select{background:#0d1727;color:white;border:1px solid var(--line);border-radius:9px;padding:11px;min-width:0}
-input{width:min(100%,420px)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:14px}
-.region{background:#0d1727;border:1px solid var(--line);border-radius:11px;padding:12px;display:flex;justify-content:space-between;gap:8px;align-items:center}
-.pill{font-size:12px;padding:5px 8px;border-radius:999px;background:#334155;color:#dbeafe;white-space:nowrap}.active{background:#4b171d;color:#fecaca}.partial{background:#493b12;color:#fde68a}.clear{background:#123b2a;color:#bbf7d0}
-label{display:block;color:#cbd5e1;font-size:14px;margin:10px 0 6px}.small{font-size:13px;line-height:1.5}.warning{border-left:4px solid var(--yellow);padding-left:12px}.log{max-height:220px;overflow:auto;font-size:14px;line-height:1.6}.log div{border-bottom:1px solid var(--line);padding:6px 0}
-a{color:#93c5fd}footer{margin-top:22px;color:var(--muted);font-size:12px}
-@media(max-width:520px){main{padding:18px 12px}.panel{padding:14px}.controls button{flex:1}}
+:root{
+ color-scheme:dark;
+ --bg:#0b1220;
+ --panel:#151f31;
+ --muted:#9aa9bd;
+ --line:#2b3950;
+ --red:#ef4444;
+ --green:#22c55e;
+ --yellow:#eab308;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:linear-gradient(135deg,#0b1220,#111c2e);
+ color:#f8fafc;
+ font:16px system-ui,-apple-system,Segoe UI,sans-serif
+}
+main{max-width:980px;margin:auto;padding:24px 16px 48px}
+.top{
+ display:flex;
+ justify-content:space-between;
+ gap:16px;
+ align-items:center;
+ flex-wrap:wrap
+}
+h1{font-size:clamp(24px,4vw,36px);margin:0 0 6px}
+h2{font-size:21px}
+.sub,.muted{color:var(--muted)}
+.panel{
+ background:#151f31;
+ border:1px solid var(--line);
+ border-radius:16px;
+ padding:18px;
+ margin-top:16px
+}
+.status{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ font-weight:700;
+ font-size:20px
+}
+.dot{
+ width:13px;
+ height:13px;
+ border-radius:50%;
+ background:var(--yellow);
+ box-shadow:0 0 16px currentColor
+}
+.controls{
+ display:flex;
+ gap:10px;
+ flex-wrap:wrap;
+ margin-top:14px
+}
+button{
+ border:0;
+ border-radius:10px;
+ padding:12px 16px;
+ font-weight:700;
+ background:#334155;
+ color:white;
+ cursor:pointer
+}
+button.primary{background:#2563eb}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select{
+ background:#0d1727;
+ color:white;
+ border:1px solid var(--line);
+ border-radius:9px;
+ padding:11px;
+ min-width:0
+}
+input{width:min(100%,420px)}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:10px;
+ margin-top:14px
+}
+.region{
+ background:#0d1727;
+ border:1px solid var(--line);
+ border-radius:11px;
+ padding:12px;
+ display:flex;
+ justify-content:space-between;
+ gap:8px;
+ align-items:center
+}
+.pill{
+ font-size:12px;
+ padding:5px 8px;
+ border-radius:999px;
+ background:#334155;
+ color:#dbeafe;
+ white-space:nowrap
+}
+.active{background:#4b171d;color:#fecaca}
+.clear{background:#123b2a;color:#bbf7d0}
+label{
+ display:block;
+ color:#cbd5e1;
+ font-size:14px;
+ margin:10px 0 6px
+}
+.small{font-size:13px;line-height:1.5}
+.warning{border-left:4px solid var(--yellow);padding-left:12px}
+.log{max-height:220px;overflow:auto;font-size:14px;line-height:1.6}
+.log div{border-bottom:1px solid var(--line);padding:6px 0}
+a{color:#93c5fd}
+footer{margin-top:22px;color:var(--muted);font-size:12px}
+@media(max-width:520px){
+ main{padding:18px 12px}
+ .panel{padding:14px}
+ .controls button{flex:1}
+}
 </style>
 </head>
+
 <body>
 <main>
- <div class="top"><div><h1>Воздушные тревоги Украины</h1><div class="sub">Голосовой мониторинг всех областей</div></div><div class="muted" id="updated">Данные ещё не загружены</div></div>
+
+ <div class="top">
+  <div>
+   <h1>Воздушные тревоги Украины</h1>
+   <div class="sub">Голосовой мониторинг всех областей</div>
+  </div>
+  <div class="muted" id="updated">Данные ещё не загружены</div>
+ </div>
+
  <section class="panel">
-  <div class="status"><span class="dot" id="dot"></span><span id="headline">Нет подключения к источнику данных</span></div>
-  <div class="sub small" id="summary">Подключите Worker, чтобы получать актуальные статусы.</div>
+  <div class="status">
+   <span class="dot" id="dot"></span>
+   <span id="headline">Нет подключения к источнику данных</span>
+  </div>
+
+  <div class="sub small" id="summary">
+   Подключите Worker, чтобы получать актуальные статусы.
+  </div>
+
   <div class="controls">
    <button class="primary" id="start">▶ Запустить мониторинг</button>
    <button id="stop" disabled>■ Остановить</button>
    <button id="test">Тест голоса</button>
   </div>
+
   <div class="controls">
-   <label style="margin:0;display:flex;align-items:center;gap:8px"><input type="checkbox" id="voice" checked style="width:auto"> Голосовые объявления</label>
-   <label style="margin:0;display:flex;align-items:center;gap:8px"><input type="checkbox" id="repeat" style="width:auto"> Повторять активные тревоги после перезагрузки</label>
+   <label style="margin:0;display:flex;align-items:center;gap:8px">
+    <input type="checkbox" id="voice" checked style="width:auto">
+    Голосовые объявления
+   </label>
+
+   <label style="margin:0;display:flex;align-items:center;gap:8px">
+    <input type="checkbox" id="repeat" style="width:auto">
+    Повторять активные тревоги после перезагрузки
+   </label>
   </div>
  </section>
+
  <section class="panel">
-  <div class="top"><h2 style="margin:0">Статус по областям</h2><span class="muted small" id="count">—</span></div>
-  <div class="grid" id="regions"><div class="muted small">Ожидание данных…</div></div>
+  <div class="top">
+   <h2 style="margin:0">Статус по областям</h2>
+   <span class="muted small" id="count">—</span>
+  </div>
+  <div class="grid" id="regions">
+   <div class="muted small">Ожидание данных…</div>
+  </div>
  </section>
- <section class="panel"><h2 style="margin:0 0 8px">Журнал объявлений</h2><div class="log" id="log"><div class="muted">Здесь появятся голосовые объявления о начале и отбое тревог.</div></div></section>
- <section class="panel warning small"><b>Важно.</b> Это вспомогательный информационный инструмент, а не официальная система оповещения. Возможны задержки, сбои API и браузера. Всегда следуйте официальным сигналам тревоги и указаниям местных властей. Голос работает, пока страница открыта и браузер разрешает воспроизведение речи; гарантировать фоновую работу или доставку уведомлений закрытой вкладке нельзя.</section>
- <footer>Обновление статусов — каждые 30 секунд. Не закрывайте вкладку во время мониторинга. API: alerts.in.ua.</footer>
+
+ <section class="panel">
+  <h2 style="margin:0 0 8px">Журнал объявлений</h2>
+  <div class="log" id="log">
+   <div class="muted">
+    Здесь появятся голосовые объявления о начале и отбое тревог.
+   </div>
+  </div>
+ </section>
+
+ <section class="panel warning small">
+  <b>Важно.</b>
+  Это вспомогательный информационный инструмент, а не официальная
+  система оповещения. Возможны задержки, сбои API и браузера.
+  Всегда следуйте официальным сигналам тревоги и указаниям местных
+  властей. Голос работает, пока страница открыта и браузер разрешает
+  воспроизведение речи; гарантировать фоновую работу или доставку
+  уведомлений закрытой вкладке нельзя.
+ </section>
+
+ <footer>
+  Обновление статусов — каждые 30 секунд.
+  Не закрывайте вкладку во время мониторинга.
+  API: alerts.in.ua.
+ </footer>
+
 </main>
+
 <script>
-const regions = ["Вінницька область","Волинська область","Дніпропетровська область","Донецька область","Житомирська область","Закарпатська область","Запорізька область","Івано-Франківська область","Київська область","Кіровоградська область","Луганська область","Львівська область","Миколаївська область","Одеська область","Полтавська область","Рівненська область","Сумська область","Тернопільська область","Харківська область","Херсонська область","Хмельницька область","Черкаська область","Чернівецька область","Чернігівська область","м. Київ"];
-const ru = {"Вінницька область":"Винницкая область","Волинська область":"Волынская область","Дніпропетровська область":"Днепропетровская область","Донецька область":"Донецкая область","Житомирська область":"Житомирская область","Закарпатська область":"Закарпатская область","Запорізька область":"Запорожская область","Івано-Франківська область":"Ивано-Франковская область","Київська область":"Киевская область","Кіровоградська область":"Кировоградская область","Луганська область":"Луганская область","Львівська область":"Львовская область","Миколаївська область":"Николаевская область","Одеська область":"Одесская область","Полтавська область":"Полтавская область","Рівненська область":"Ровненская область","Сумська область":"Сумская область","Тернопільська область":"Тернопольская область","Харківська область":"Харьковская область","Херсонська область":"Херсонская область","Хмельницька область":"Хмельницкая область","Черкаська область":"Черкасская область","Чернівецька область":"Черновицкая область","Чернігівська область":"Черниговская область","м. Київ":"Киев"};
-const $=id=>document.getElementById(id);
-const WORKER_URL = "https://air-alerts.andrejs-g-sarins.workers.dev";
-let timer=null,previous=new Map(),lastData=null;
-function say(text){if(!$("voice").checked||!("speechSynthesis"in window))return; speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="ru-RU";u.rate=0.94;speechSynthesis.speak(u)}
-function log(text){const d=document.createElement("div");d.textContent=new Date().toLocaleTimeString("ru-RU")+" — "+text;$("log").prepend(d)}
+const regions = [
+ "Вінницька область",
+ "Волинська область",
+ "Дніпропетровська область",
+ "Донецька область",
+ "Житомирська область",
+ "Закарпатська область",
+ "Запорізька область",
+ "Івано-Франківська область",
+ "Київська область",
+ "Кіровоградська область",
+ "Луганська область",
+ "Львівська область",
+ "Миколаївська область",
+ "Одеська область",
+ "Полтавська область",
+ "Рівненська область",
+ "Сумська область",
+ "Тернопільська область",
+ "Харківська область",
+ "Херсонська область",
+ "Хмельницька область",
+ "Черкаська область",
+ "Чернівецька область",
+ "Чернігівська область",
+ "м. Київ"
+];
+
+const ru = {
+ "Вінницька область":"Винницкая область",
+ "Волинська область":"Волынская область",
+ "Дніпропетровська область":"Днепропетровская область",
+ "Донецька область":"Донецкая область",
+ "Житомирська область":"Житомирская область",
+ "Закарпатська область":"Закарпатская область",
+ "Запорізька область":"Запорожская область",
+ "Івано-Франківська область":"Ивано-Франковская область",
+ "Київська область":"Киевская область",
+ "Кіровоградська область":"Кировоградская область",
+ "Луганська область":"Луганская область",
+ "Львівська область":"Львовская область",
+ "Миколаївська область":"Николаевская область",
+ "Одеська область":"Одесская область",
+ "Полтавська область":"Полтавская область",
+ "Рівненська область":"Ровненская область",
+ "Сумська область":"Сумская область",
+ "Тернопільська область":"Тернопольская область",
+ "Харківська область":"Харьковская область",
+ "Херсонська область":"Херсонская область",
+ "Хмельницька область":"Хмельницкая область",
+ "Черкаська область":"Черкасская область",
+ "Чернівецька область":"Черновицкая область",
+ "Чернігівська область":"Черниговская область",
+ "м. Київ":"Киев"
+};
+
+const $ = id => document.getElementById(id);
+
+const WORKER_URL =
+ "https://air-alerts.andrejs-g-sarins.workers.dev";
+
+let timer = null;
+let previous = new Map();
+let lastData = null;
+
+function say(text){
+ if(!$("voice").checked) return;
+ if(!("speechSynthesis" in window)) return;
+
+ speechSynthesis.cancel();
+
+ const u = new SpeechSynthesisUtterance(text);
+ u.lang = "ru-RU";
+ u.rate = 0.94;
+
+ speechSynthesis.speak(u);
+}
+
+function log(text){
+ const d = document.createElement("div");
+
+ d.textContent =
+  new Date().toLocaleTimeString("ru-RU") + " — " + text;
+
+ $("log").prepend(d);
+}
+
 function render(alerts){
- const active=new Set(alerts.map(a=>a.location_title));
- $("regions").innerHTML="";
- let count=0;
- regions.forEach(name=>{
-  const on=active.has(name),el=document.createElement("div");el.className="region";
-  const n=document.createElement("span");n.textContent=ru[name]||name;
-  const p=document.createElement("span");p.className="pill "+(on?"active":"clear");p.textContent=on?"ТРЕВОГА":"Спокойно";
-  el.append(n,p);$("regions").append(el);if(on)count++;
+ const active = new Set(
+  alerts.map(a => a.location_title)
+ );
+
+ $("regions").innerHTML = "";
+
+ let count = 0;
+
+ regions.forEach(name => {
+  const on = active.has(name);
+
+  const el = document.createElement("div");
+  el.className = "region";
+
+  const n = document.createElement("span");
+  n.textContent = ru[name] || name;
+
+  const p = document.createElement("span");
+  p.className = "pill " + (on ? "active" : "clear");
+  p.textContent = on ? "ТРЕВОГА" : "Спокойно";
+
+  el.append(n, p);
+  $("regions").append(el);
+
+  if(on) count++;
  });
- $("count").textContent=count+" активных областей";
- $("dot").style.background=count?"#ef4444":"#22c55e";
- $("headline").textContent=count?"Активные воздушные тревоги":"Активных тревог не обнаружено";
- $("summary").textContent="По данным API. Статус может обновляться с задержкой.";
+
+ $("count").textContent =
+  count + " активных областей";
+
+ $("dot").style.background =
+  count ? "#ef4444" : "#22c55e";
+
+ $("headline").textContent =
+  count
+   ? "Активные воздушные тревоги"
+   : "Активных тревог не обнаружено";
+
+ $("summary").textContent =
+  "По данным API. Статус может обновляться с задержкой.";
 }
+
 async function fetchStatus(){
- if(WORKER_URL.includes("ВСТАВЬТЕ_URL"))throw new Error("Сначала укажите URL Cloudflare Worker в файле index.html.");
- const r=await fetch(WORKER_URL,{cache:"no-store"});
- if(!r.ok)throw new Error("Ошибка API: HTTP "+r.status);
- const data=await r.json();if(!data||!Array.isArray(data.alerts))throw new Error(data.message||"Не удалось прочитать ответ API.");
- const alerts=data.alerts.filter(a=>a.alert_type==="air_raid"||!a.alert_type);
- const now=new Map(alerts.map(a=>[a.location_title,a]));
- if(lastData!==null){
-  for(const [name,a] of now){if(!previous.has(name)){const msg="Внимание! Воздушная тревога. "+(ru[name]||name)+".";say(msg);log(msg)}}
-  for(const [name] of previous){if(!now.has(name)){const msg="Отбой воздушной тревоги. "+(ru[name]||name)+".";say(msg);log(msg)}}
- } else if($("repeat").checked){
-  for(const [name] of now){const msg="Активная воздушная тревога. "+(ru[name]||name)+".";say(msg);log(msg)}
+
+ const url = WORKER_URL + "?t=" + Date.now();
+
+ let response;
+
+ try {
+  response = await fetch(url, {
+   method: "GET",
+   mode: "cors",
+   cache: "no-store",
+   headers: {
+    "Accept": "application/json"
+   }
+  });
+ } catch(error) {
+  throw new Error(
+   "Не удалось подключиться к Worker. " +
+   "Проверьте интернет и CORS: " +
+   error.message
+  );
  }
- previous=now;lastData=data;render(alerts);$("updated").textContent="Обновлено: "+new Date().toLocaleTimeString("ru-RU");
+
+ const contentType =
+  response.headers.get("content-type") || "";
+
+ if(!response.ok){
+  throw new Error(
+   "Ошибка Worker: HTTP " + response.status
+  );
+ }
+
+ if(!contentType.toLowerCase().includes("application/json")){
+  throw new Error(
+   "Worker вернул не JSON, а: " +
+   (contentType || "неизвестный тип данных")
+  );
+ }
+
+ let data;
+
+ try {
+  data = await response.json();
+ } catch(error) {
+  throw new Error(
+   "Не удалось прочитать JSON от Worker: " +
+   error.message
+  );
+ }
+
+ if(!data || !Array.isArray(data.alerts)){
+  throw new Error(
+   data.error ||
+   data.message ||
+   "Неверный формат ответа Worker"
+  );
+ }
+
+ const alerts = data.alerts.filter(a =>
+  a.alert_type === "air_raid" || !a.alert_type
+ );
+
+ const now = new Map(
+  alerts.map(a => [a.location_title, a])
+ );
+
+ if(lastData !== null){
+
+  for(const [name] of now){
+   if(!previous.has(name)){
+    const msg =
+     "Внимание! Воздушная тревога. " +
+     (ru[name] || name) + ".";
+
+    say(msg);
+    log(msg);
+   }
+  }
+
+  for(const [name] of previous){
+   if(!now.has(name)){
+    const msg =
+     "Отбой воздушной тревоги. " +
+     (ru[name] || name) + ".";
+
+    say(msg);
+    log(msg);
+   }
+  }
+
+ } else if($("repeat").checked){
+
+  for(const [name] of now){
+   const msg =
+    "Активная воздушная тревога. " +
+    (ru[name] || name) + ".";
+
+   say(msg);
+   log(msg);
+  }
+ }
+
+ previous = now;
+ lastData = data;
+
+ render(alerts);
+
+ $("updated").textContent =
+  "Обновлено: " +
+  new Date().toLocaleTimeString("ru-RU");
 }
-async function connect(){try{await fetchStatus();$("headline").textContent="Подключение работает";$("summary").textContent="Данные получены. Нажмите «Запустить мониторинг» для регулярного обновления."; }catch(e){$("headline").textContent="Не удалось получить данные";$("summary").textContent=e.message;log(e.message)}}
-$("start").onclick=async()=>{await connect();if(timer)clearInterval(timer);timer=setInterval(()=>fetchStatus().catch(e=>{$("summary").textContent=e.message}),30000);$("start").disabled=true;$("stop").disabled=false;log("Мониторинг запущен")};
-function stop(){if(timer)clearInterval(timer);timer=null;$("start").disabled=false;$("stop").disabled=true;speechSynthesis?.cancel?.()}
-$("stop").onclick=()=>{stop();log("Мониторинг остановлен")};
-$("test").onclick=()=>say("Проверка голосового оповещения. Система готова к работе.");
+
+async function connect(){
+ try {
+  await fetchStatus();
+
+  $("headline").textContent =
+   "Подключение работает";
+
+  $("summary").textContent =
+   "Данные получены. Нажмите «Запустить мониторинг» " +
+   "для регулярного обновления.";
+
+ } catch(error) {
+
+  $("headline").textContent =
+   "Не удалось получить данные";
+
+  $("summary").textContent = error.message;
+
+  log(error.message);
+ }
+}
+
+$("start").onclick = async () => {
+
+ await connect();
+
+ if(timer) clearInterval(timer);
+
+ timer = setInterval(() => {
+  fetchStatus().catch(error => {
+   $("summary").textContent = error.message;
+  });
+ }, 30000);
+
+ $("start").disabled = true;
+ $("stop").disabled = false;
+
+ log("Мониторинг запущен");
+};
+
+function stop(){
+
+ if(timer) clearInterval(timer);
+
+ timer = null;
+
+ $("start").disabled = false;
+ $("stop").disabled = true;
+
+ if("speechSynthesis" in window){
+  speechSynthesis.cancel();
+ }
+}
+
+$("stop").onclick = () => {
+ stop();
+ log("Мониторинг остановлен");
+};
+
+$("test").onclick = () => {
+ say("Проверка голосового оповещения. Система готова к работе.");
+};
+
 </script>
-</body></html>
+</body>
+</html>
