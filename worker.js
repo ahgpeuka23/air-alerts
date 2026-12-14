@@ -2,7 +2,7 @@
 // Временный источник тревог: Tryvoha.online.
 // Когда получим личный токен alerts.in.ua, заменим этот адаптер.
 
-const SOURCE_URL = "https://tryvoha.online/api/v1/alerts";
+const SOURCE_URL = "alerts.in.ua";
 
 const REGION_NAMES = {
   vinnytska: "Вінницька область",
