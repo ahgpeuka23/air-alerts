@@ -1,39 +1,7 @@
 
-// Временный источник тревог: Tryvoha.online.
-// Когда получим личный токен alerts.in.ua, заменим этот адаптер.
+const API_URL = "https://api.alerts.in.ua/v1/alerts/active.json";
 
-const SOURCE_URL = "alerts.in.ua";
-
-const REGION_NAMES = {
-  vinnytska: "Вінницька область",
-  volynska: "Волинська область",
-  dnipropetrovska: "Дніпропетровська область",
-  donetska: "Донецька область",
-  zhytomyrska: "Житомирська область",
-  zakarpatska: "Закарпатська область",
-  zaporizka: "Запорізька область",
-  "ivano-frankivska": "Івано-Франківська область",
-  kyivska: "Київська область",
-  kirovogradska: "Кіровоградська область",
-  kirovohradska: "Кіровоградська область",
-  luhanska: "Луганська область",
-  lvivska: "Львівська область",
-  mykolaivska: "Миколаївська область",
-  odeska: "Одеська область",
-  poltavska: "Полтавська область",
-  rivnenska: "Рівненська область",
-  sumska: "Сумська область",
-  ternopilska: "Тернопільська область",
-  kharkivska: "Харківська область",
-  khersonska: "Херсонська область",
-  khmelnytska: "Хмельницька область",
-  cherkaska: "Черкаська область",
-  chernivetska: "Чернівецька область",
-  chernihivska: "Чернігівська область",
-  kyiv: "м. Київ"
-};
-
-const corsHeaders = {
+const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
@@ -44,83 +12,112 @@ function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
-      ...corsHeaders,
+      ...CORS_HEADERS,
       "Content-Type": "application/json; charset=utf-8"
     }
   });
 }
 
+function normalizeAlerts(apiAlerts) {
+  const activeRegions = new Set();
+
+  for (const alert of apiAlerts) {
+    if (!alert || typeof alert !== "object") {
+      continue;
+    }
+
+    // Нас интересуют только воздушные тревоги.
+    if (alert.alert_type !== "air_raid") {
+      continue;
+    }
+
+    let region = "";
+
+    if (
+      alert.location_type === "oblast" ||
+      alert.location_title === "м. Київ"
+    ) {
+      region = alert.location_title;
+    } else {
+      // Районные и общинные тревоги относим к области.
+      region = alert.location_oblast;
+    }
+
+    if (typeof region === "string" && region.trim()) {
+      activeRegions.add(region.trim());
+    }
+  }
+
+  return Array.from(activeRegions).map(region => ({
+    location_title: region,
+    alert_type: "air_raid"
+  }));
+}
+
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
+    // Обработка CORS.
     if (request.method === "OPTIONS") {
-      return new Response(null, { headers: corsHeaders });
+      return new Response(null, {
+        status: 204,
+        headers: CORS_HEADERS
+      });
     }
 
     if (request.method !== "GET") {
-      return json({ error: "Method not allowed" }, 405);
+      return json({
+        error: "Method not allowed"
+      }, 405);
+    }
+
+    // Проверяем наличие секрета.
+    if (!env.ALERTS_API_TOKEN) {
+      return json({
+        error: "Missing ALERTS_API_TOKEN secret"
+      }, 500);
     }
 
     try {
-      const response = await fetch(SOURCE_URL, {
-        headers: { Accept: "application/json" },
-        cf: { cacheTtl: 0 }
+      const response = await fetch(API_URL, {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${env.ALERTS_API_TOKEN}`,
+          "Accept": "application/json"
+        },
+        cf: {
+          cacheTtl: 0,
+          cacheEverything: false
+        }
       });
 
       if (!response.ok) {
         return json({
-          error: "Temporary alert source error",
+          error: "alerts.in.ua API request failed",
           upstream_status: response.status
         }, 502);
       }
 
       const data = await response.json();
 
+      // Проверяем структуру ответа.
       if (!data || !Array.isArray(data.alerts)) {
         return json({
-          error: "Unexpected response from alert source"
+          error: "Invalid response from alerts.in.ua"
         }, 502);
       }
 
-      // Не объявляем отбой, если данные устарели.
-      if (data.stale === true || !data.source_updated_at) {
-        return json({
-          error: "Alert data is stale or freshness cannot be confirmed",
-          stale: true,
-          source_updated_at: data.source_updated_at || null
-        }, 503);
-      }
-
-      const activeRegions = new Set();
-
-      for (const alert of data.alerts) {
-        // Районная тревога отображается на уровне области.
-        const slug = alert.type === "district"
-          ? alert.oblast_slug
-          : alert.slug;
-
-        const title = REGION_NAMES[slug];
-
-        if (title) {
-          activeRegions.add(title);
-        }
-      }
-
-      const alerts = [...activeRegions].map(location_title => ({
-        location_title,
-        alert_type: "air_raid"
-      }));
+      const alerts = normalizeAlerts(data.alerts);
 
       return json({
         alerts,
-        stale: false,
-        source_updated_at: data.source_updated_at,
-        updated_at: data.updated_at,
-        source: "tryvoha.online"
+        source: "alerts.in.ua",
+        updated_at: new Date().toISOString(),
+        count: alerts.length
       });
 
     } catch (error) {
       return json({
-        error: "Could not fetch alert data",
+        error: "Could not connect to alerts.in.ua",
         details: String(error)
       }, 502);
     }
